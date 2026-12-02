@@ -48,7 +48,8 @@ bindkey -M isearch " " magic-space
 # Edit current command in nvim
 autoload -z edit-command-line
 zle -N edit-command-line
-bindkey "^E" edit-command-line
+bindkey -M viins "^X^E" edit-command-line
+bindkey -M vicmd "^X^E" edit-command-line
 
 # Use emacs keybindings even if our EDITOR is set to vi
 # bindkey -e
@@ -97,9 +98,6 @@ zstyle ":plugin:history-search-multi-word" synhl "no"
 
 #unsetopt complete_aliases
 
-[[ -s "$HOME/.bash_aliases" ]] && source "$HOME/.bash_aliases"
-[[ -s "$HOME/.bash_profile" ]] && source "$HOME/.bash_profile"
-
 # Set ZSH to use nvim for editor actions such as editing the command line (vv
 # from normal mode)
 export ZVM_VI_EDITOR="nvim"
@@ -147,3 +145,19 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 
 # Java
 export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"
+
+# Android emulator
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+export PATH="$PATH:$ANDROID_HOME/emulator"
+export PATH="$PATH:$ANDROID_HOME/platform-tools"
+
+# Added by LM Studio CLI (lms)
+export PATH="$PATH:/Users/wmbp/.lmstudio/bin"
+# End of LM Studio CLI section
+
+
+[[ -s "$HOME/.bash_aliases" ]] && source "$HOME/.bash_aliases"
+[[ -s "$HOME/.bash_profile" ]] && source "$HOME/.bash_profile"
+
+# Unity CLI
+. "/Users/wmbp/.unity/env"

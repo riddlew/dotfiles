@@ -134,6 +134,22 @@ local search = { gui = "#ffcc5c" }
 hi("OverLength", { fg = white, bg = { gui = "#511717" }})
 
 -------------------------------------------------------------------------------
+-- Diagnostics                                                               --
+-------------------------------------------------------------------------------
+-- hi("DiagnosticError", { fg = "#000000", bg = diagnostic_red })
+-- hi("DiagnosticWarn", { fg = "#000000", bg = diagnostic_yellow })
+-- hi("DiagnosticInfo", { fg = "#000000", bg = diagnostic_blue })
+-- hi("DiagnosticHint", { fg = "#000000", bg = diagnostic_cyan })
+local red_40 = { gui = "#6A3C3C" }
+local yellow_40 = { gui = "#715C30" }
+local blue_40 = { gui = "#305271" }
+local cyan_40 = { gui = "#30695a" }
+hi("DiagnosticUnderlineError", { bg = red_40 })
+hi("DiagnosticUnderlineWarn", { bg = yellow_40 })
+hi("DiagnosticUnderlineInfo", { bg = blue_40 })
+hi("DiagnosticUnderlineHint", { bg = cyan_40 })
+
+-------------------------------------------------------------------------------
 -- Custom Markdown Headings (need to load after markdown plugin)             --
 -------------------------------------------------------------------------------
 

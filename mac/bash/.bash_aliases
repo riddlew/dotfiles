@@ -57,8 +57,11 @@ alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo
 #alias glog='git log --color --graph --branches --pretty=format:"%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset" --all'
 # alias glo='git log --color --graph --branches --pretty=format:"%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset"'
 # alias gl='git log --color --graph --branches --pretty=format:"%Cred%h%Creset -%C(yellow)%d%Creset %C(bold cyan)%aD%C(reset) %Cgreen(%cr)%Creset%n""          %C(white)%s%C(reset) %C(bold blue)<%an>%Creset" --all'
-alias gl="git log --color --graph --abbrev-commit --branches --all --pretty=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(bold black)- %an%C(reset)%C(auto)%d%C(reset)'"
-alias glog="git log --color --graph --abbrev-commit --branches --all --pretty=format:'%C(bold blue)%h%C(reset) - %C(bold cyan)%aD%C(reset) %C(bold green)(%ar)%C(reset)%C(auto)%d%C(reset)%n''          %C(white)%s%C(reset)%n''          %C(bold black)%an%C(reset)'"
+alias gl="git log --color --abbrev-commit --pretty=format:'%C(blue)%h%C(reset):%C(auto)%d%C(reset) %C(auto)%s%C(reset) - %C(green)%ar%C(reset) %C(black)- %an%C(reset)'"
+alias glo="git log --color --graph --abbrev-commit --branches --pretty=format:'%C(blue)%h%C(reset):%C(auto)%d%C(reset) %C(auto)%s%C(reset) - %C(green)(%ar)%C(reset) %C(black)- %an %C(reset)'"
+alias glo2="git log --color --graph --abbrev-commit --branches --all --pretty=format:'%C(blue)%h%C(reset):%C(auto)%d%C(reset) %C(auto)%s%C(reset) - %C(green)(%ar)%C(reset) %C(black)- %an %C(reset)'"
+alias glog="git log --color --graph --abbrev-commit --branches --all --pretty=format:'%C(bold blue)%h%C(reset):%C(auto)%d%C(reset) %C(auto)%s%C(reset)%n''         %C(cyan)%aD%C(reset) - %C(green)%ar%C(reset) %C(black)- %an%C(reset)%n'"
+
 alias ngit='GIT_EDITOR="nvim" git'
 alias vsgit='GIT_EDITOR="code --wait" git'
 alias gg='git-graph --no-pager --color always --model simple | less -r'
@@ -70,6 +73,8 @@ alias gu='git restore --staged'
 alias gc='git checkout'
 alias gco='git commit'
 alias gca='git commit --amend'
+function gfp() { git fetch && git pull $@; }
+function gfpr() { git fetch && git pull --rebase $@; }
 function gcf() {
     git commit --fixup=$*
 }

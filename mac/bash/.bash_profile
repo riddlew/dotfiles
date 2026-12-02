@@ -1,5 +1,8 @@
 export EDITOR='nvim'
 
+# Disable the "you have mail" message
+unset MAILCHECK
+
 # Start docker daemon when logging in if not already running.
 # RUNNING=`ps aux | grep dockerd | grep -v grep`
 # if [ -z "$RUNNING" ]; then
@@ -49,7 +52,11 @@ fi
 
 # Use fd-find with FZF
 # Make ~/.ignore to ignore specific directories
-export FZF_DEFAULT_COMMAND="fdfind . $HOME"
+# export FZF_DEFAULT_COMMAND="fdfind . $HOME"
+export FZF_DEFAULT_COMMAND="fd --type f --strip-cwd-prefix --hidden --follow --exclude .git"
+export FZF_DEFAULT_OPTS="--layout=reverse --border=none --height=~50% --info=inline"
+
+#fzf -m --layout=reverse --info=inline --header='[fzf:file]' --height=~50%
 
 # Reset paging because oh-my-zsh (via antigen) overwrites PAGER and LESS. This
 # will at least only page if it's a full page of output and not less than that.
@@ -63,10 +70,6 @@ export PATH=$HOME/.tmux/plugins/t-smart-tmux-session-manager/bin:$PATH
 if command -v batdiff &> /dev/null; then
   export BATDIFF_USE_DELTA=true
 fi
-
-# Add RVM to PATH for scripting. Make sure this is the last PATH variable change.
-export PATH="$PATH:$HOME/.rvm/bin"
-[[ -s "$HOME/.rvm/scripts/rvm" ]] && source "$HOME/.rvm/scripts/rvm" # Load RVM into a shell session *as a function*
 
 # pnpm
 export PNPM_HOME="$HOME/.local/share/pnpm"
@@ -128,3 +131,20 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 [ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && \. "/opt/homebrew/opt/nvm/nvm.sh"  # This loads nvm
 [ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"  # This loads nvm bash_completion
 
+
+# Added by LM Studio CLI (lms)
+export PATH="$PATH:/Users/wmbp/.lmstudio/bin"
+# End of LM Studio CLI section
+
+
+
+# Add RVM to PATH for scripting. Make sure this is the last PATH variable change.
+[[ -s "$HOME/.rvm/scripts/rvm" ]] && source "$HOME/.rvm/scripts/rvm" # Load RVM into a shell session *as a function*
+export PATH="$HOME/.rvm/bin:$PATH"
+
+export LDFLAGS=-L/opt/homebrew/opt/llvm/lib
+export CPPFLAGS=-I/opt/homebrew/opt/llvm/include
+export CMAKE_PREFIX_PATH=/opt/homebrew/opt/llvm
+export CC="/opt/homebrew/opt/llvm/bin/clang"
+export CXX="/opt/homebrew/opt/llvm/bin/clang++"
+export PATH="/opt/homebrew/opt/llvm/bin:$PATH"

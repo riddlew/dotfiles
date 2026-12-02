@@ -2,12 +2,9 @@ local Core = require("nvim-tree.core")
 local Api = require("nvim-tree.api")
 local Marks = require("nvim-tree.marks")
 local Utils = require("nvim-tree.utils")
-local CopyPaste = require("nvim-tree.actions.fs.copy-paste")
+-- local CopyPaste = require("nvim-tree.actions.fs.copy-paste")
 local Rename = require("nvim-tree.actions.fs.rename-file")
 local notify = require('nvim-tree.notify')
-local Renderer = require('nvim-tree.renderer')
-local Iterator = require('nvim-tree.iterators.node-iterator')
-local CopyPaste = require('nvim-tree.actions.fs.copy-paste')
 
 local M = {}
 
@@ -277,27 +274,38 @@ end
 -- @todo: trash_marked_nodes function and map it to MT
 
 -- Collapse selected directory and child directories recursively.
-function M.collapse_directory(node)
+function M.collapse_recursively()
+    local node = Api.tree.get_node_under_cursor()
+
+    if not node then return end
+
     if node.name == ".." then
         node = Core.get_explorer()
     elseif node.type ~= "directory" then
         node = node.parent
     end
 
-    Iterator.builder(node.nodes)
-        :hidden()
-        :applier(function(n)
-            if n.nodes ~= nil then
-                n.open = false
-            end
-        end)
-        :recursor(function(n)
-            return n.nodes
-        end)
-        :iterate()
+    local stack = { node }
+    while #stack > 0 do
+        local curr = table.remove(stack)
 
-    node.open = false
-    Renderer.draw()
+        if curr.nodes then
+            for _, child in ipairs(curr.nodes) do
+                if child.type == "directory" then
+                    table.insert(stack, child)
+                end
+            end
+
+            curr.open = false
+        end
+
+        -- Handle `group_empty` hidden nodes (compressed folders)
+        if curr.group_next then
+            table.insert(stack, curr.group_next)
+        end
+    end
+
+    Api.tree.reload()
 end
 
 return M

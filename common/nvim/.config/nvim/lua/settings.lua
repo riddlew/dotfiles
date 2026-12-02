@@ -1,5 +1,3 @@
--- use vim.g.??? for setting plugin g: variables.
--- for regular set commands, use vim.opt.???
 vim.opt.signcolumn = "yes"
 -- Vim scrolls to the side 1 char at a time instead of chunky jumping.
 vim.opt.sidescroll = 1
@@ -22,8 +20,6 @@ vim.opt.hlsearch = true
 vim.opt.incsearch = true
 vim.opt.laststatus = 3
 vim.opt.list = true
--- Disabled this because I don't need both showbreak and eol, just one or the other. I prefer showbreak.
--- vim.opt.listchars = { tab = '▸ ', trail = '·', extends = '❯', precedes = '❮', nbsp = '¬', eol = '↲' }
 vim.opt.foldcolumn = "1"
 -- Any changes to listchars must be made in settings/cyclist.lua too since it replaces default listchars.
 vim.opt.listchars = { tab = ' ', trail = '·', extends = '❯', precedes = '❮', nbsp = '¬', eol = ' ' }
@@ -194,35 +190,6 @@ command! -bang -nargs=? -complete=dir Files call fzf#vim#files(<q-args>, {'optio
 command! -bang -nargs=* Rg call fzf#vim#grep('rg --column --line-number --no-heading --color=always --smart-case -- '.shellescape(<q-args>), 1, {'options': ['--layout=reverse', '--info=inline', '--preview', 'cat {}']}, <bang>0)
 ]]
 
---- Nvim Tree -----------------------------------------------------------------
--- vim.g.nvim_tree_indent_markers = 1
--- vim.g.nvim_tree_add_trailing = 1
--- vim.g.nvim_tree_add_trailing = 1
--- vim.g.group_empty = 0
--- -- vim.g.nvim_tree_symlink_arrow = '  '
--- vim.g.nvim_tree_symlink_arrow = ' >> '
--- vim.g.nvim_tree_special_files = {
---     ['README.md'] = 1,
---     ['Makefile'] = 1,
---     ['MAKEFILE'] = 1,
--- }
--- vim.g.nvim_tree_show_icons = {
---     git = 1,
---     folders = 0,
---     files = 0,
---     folder_arrows = 0
--- }
--- vim.g.nvim_tree_icons = {
---     folder = {
---         open = "",
---         default = "",
---         empty_open = "",
---         empty = "",
---         symlink = "S",
---         symlink_open = "S"
---     }
--- }
-
 --- Lexima --------------------------------------------------------------------
 -- Disable closing parens, quoates, etc. Still autocompletes brackets on <CR>
 -- vim.g.lexima_enable_basic_rules = 0
@@ -240,31 +207,31 @@ vim.g.symbols_outline = {
         hover_symbol = '<C-p>',
     },
     symbols = {
-        File = { icon = "file" },
-        Module = { icon = "module" },
-        Namespace = { icon = "namespace" },
-        Package = { icon = "package" },
-        Class = { icon = "class" },
-        Method = { icon = "method" },
-        Property = { icon = "prop" },
-        Field = { icon = "field" },
-        Constructor = { icon = "constructor" },
-        Enum = { icon = "enum" },
-        Interface = { icon = "interface" },
-        Function = { icon = "func" },
-        Variable = { icon = "var" },
-        Constant = { icon = "const" },
-        String = { icon = "str" },
-        Number = { icon = "num" },
-        Boolean = { icon = "bool" },
-        Array = { icon = "array" },
-        Object = { icon = "obj" },
-        Key = { icon = "key" },
-        Null = { icon = "null" },
-        EnumMember = { icon = "enum val" },
-        Struct = { icon = "struct" },
-        Event = { icon = "event" },
-        Operator = { icon = "operator" },
+        File =          { icon = "file" },
+        Module =        { icon = "module" },
+        Namespace =     { icon = "namespace" },
+        Package =       { icon = "package" },
+        Class =         { icon = "class" },
+        Method =        { icon = "method" },
+        Property =      { icon = "prop" },
+        Field =         { icon = "field" },
+        Constructor =   { icon = "constructor" },
+        Enum =          { icon = "enum" },
+        Interface =     { icon = "interface" },
+        Function =      { icon = "func" },
+        Variable =      { icon = "var" },
+        Constant =      { icon = "const" },
+        String =        { icon = "str" },
+        Number =        { icon = "num" },
+        Boolean =       { icon = "bool" },
+        Array =         { icon = "array" },
+        Object =        { icon = "obj" },
+        Key =           { icon = "key" },
+        Null =          { icon = "null" },
+        EnumMember =    { icon = "enum val" },
+        Struct =        { icon = "struct" },
+        Event =         { icon = "event" },
+        Operator =      { icon = "operator" },
         TypeParameter = { icon = "type" },
     }
 }

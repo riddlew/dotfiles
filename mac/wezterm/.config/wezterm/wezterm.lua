@@ -23,7 +23,7 @@ config.window_padding = {
 config.font = wezterm.font_with_fallback {
 	-- 'Maple Mono Normal NL NF',
 	-- 'SFMono Nerd Font',
-	'JetBrainsMono Nerd Font',
+	{ family = 'JetBrainsMono Nerd Font', weight = 'Medium' },
 	-- 'IosevkaMineNew Nerd Font Extended'
 	-- 'InputMono NF'
 	-- 'InputMine 1.3 Nerd Font'

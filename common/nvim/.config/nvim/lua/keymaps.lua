@@ -5,8 +5,8 @@ local map = vim.keymap.set
 -- I have mapped to shift-backspace on macos)
 map('i', '<S-Del>', '<BS>', { noremap = true, silent = true })
 -- Remap U to redo
-map('n', 'U', '<C-r>', { noremap = true, silent = true, desc = "Redo" })
-map('v', 'U', '<C-r>', { noremap = true, silent = true, desc = "Redo" })
+-- map('n', 'U', '<C-r>', { noremap = true, silent = true, desc = "Redo" })
+-- map('v', 'U', '<C-r>', { noremap = true, silent = true, desc = "Redo" })
 -- Scroll left / right without having to be on the line.
 map('n', '<M-l>', '10zl', { noremap = true, silent = true })
 map('n', '<M-h>', '10zh', { noremap = true, silent = true })

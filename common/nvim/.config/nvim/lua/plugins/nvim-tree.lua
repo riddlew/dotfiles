@@ -18,31 +18,6 @@ return {
 		view = {
 			side = 'right',
 			preserve_window_proportions = true,
-			-- float = {
-			-- 	enable = true,
-			-- 	open_win_config = function()
-			-- 		local screen_w = vim.opt.columns:get()
-			-- 		local screen_h = vim.opt.lines:get() - vim.opt.cmdheight:get()
-			-- 		local window_w = screen_w - 6
-			-- 		local window_h = screen_h - 6
-			-- 		local window_w_int = math.floor(window_w)
-			-- 		local window_h_int = math.floor(window_h)
-			-- 		local center_x = (screen_w - window_w) / 2 - 1
-			-- 		local center_y = ((vim.opt.lines:get() - window_h) / 2) - vim.opt.cmdheight:get()
-			-- 		return {
-			-- 			border = { "┏", "━", "┓", "┃", "┛", "━", "┗", "┃" },
-			-- 			-- none, single, double, rounded, solid, shadow, array of 8 glyphs
-			-- 			relative = 'editor',
-			-- 			row = center_y,
-			-- 			col = center_x,
-			-- 			width = window_w_int,
-			-- 			height = window_h_int,
-			-- 		}
-			-- 	end
-			-- },
-			-- width = function()
-			-- 	return math.floor(vim.opt.columns:get() * 0.8)
-			-- end
 		},
 		renderer = {
 			group_empty = true,
@@ -80,7 +55,7 @@ return {
 				resize_window = false,
 				quit_on_open = false,
 				window_picker = {
-					enable = false
+					enable = true
 				}
 			}
 		},
@@ -88,24 +63,17 @@ return {
 		on_attach = function(bufnr)
 			local Api = require('nvim-tree.api')
 			local myfuncs = require("functions.nvim-tree")
+
 			local map = function(m, lhs, rhs)
 				vim.keymap.set(m, lhs, rhs, { buffer = bufnr, remap = false, nowait = true })
 			end
 
-			-- Copied from nvim-tree.lua/lua/nvim-tree/api.lua:11
-			local function inject_node(f)
-				return function(node)
-					node = node or require("nvim-tree.lib").get_node_at_cursor()
-					f(node)
-				end
-			end
-
 			map('n', '>', Api.tree.change_root_to_node)
-			map('n', 'F', Api.live_filter.clear)
+			map('n', 'F', Api.filter.live.clear)
 			map('n', 'q', Api.tree.close)
 			map('n', 'C', Api.node.navigate.parent_close)
-			-- map('n', 'W', Api.tree.collapse_directory)
-			map('n', 'W', inject_node(myfuncs.collapse_directory))
+			map('n', 'W', myfuncs.collapse_recursively)
+			map('n', 'w', Api.node.navigate.parent_close)
 			map('n', 'c', Api.fs.copy.node)
 			map('n', 'ya', Api.fs.copy.absolute_path)
 			map('n', 'yn', Api.fs.copy.filename)
@@ -120,7 +88,7 @@ return {
 			map('n', 'E', Api.tree.expand_all)
 			map('n', 'H', Api.node.navigate.sibling.first)
 			map('n', 'L', Api.node.navigate.sibling.last)
-			map('n', 'f', Api.live_filter.start)
+			map('n', 'f', Api.filter.live.start)
 			map('n', 'J', Api.node.navigate.sibling.next)
 			map('n', '<BS>', Api.node.navigate.parent)
 			map('n', 'p', Api.fs.paste)
@@ -134,10 +102,10 @@ return {
 			map('n', 's', Api.node.open.horizontal)
 			map('n', 'o', Api.node.run.system)
 			map('n', 't', Api.node.open.tab)
-			map('n', 'gc', Api.tree.toggle_custom_filter)
-			map('n', 'gh', Api.tree.toggle_hidden_filter)
+			map('n', 'gc', Api.filter.custom.toggle)
+			map('n', 'gh', Api.filter.dotfiles.toggle)
 			map('n', '<C-p>', Api.node.show_info_popup)
-			map('n', 'I', Api.tree.toggle_gitignore_filter)
+			map('n', 'I', Api.filter.git.ignored.toggle)
 			map('n', 'g?', Api.tree.toggle_help)
 			map('n', 'm', Api.marks.toggle)
 			map('n', 'd', Api.fs.trash)

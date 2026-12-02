@@ -6,7 +6,6 @@ return {
 			border = { "┏", "━", "┓", "┃", "┛", "━", "┗", "┃" },
 		},
 		-- currently in preview, show gitsigns for staged hunks.
-		_signs_staged_enable = true,
 		on_attach  = function(bufnr)
 			local gs =  package.loaded.gitsigns
 

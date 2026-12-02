@@ -13,6 +13,7 @@ local mode_map = {
   ['niR']    = {'N',       "%#StatusLineModeNormal#"},
   ['niV']    = {'N',       "%#StatusLineModeNormal#"},
   ['nt']     = {'N',       "%#StatusLineModeNormal#"},
+  ['ntT']    = {'N',       "%#StatusLineModeNormal#"},
   ['v']      = {'V',       "%#StatusLineModeVisual#"},
   ['vs']     = {'V',       "%#StatusLineModeVisual#"},
   ['V']      = {'VL',      "%#StatusLineModeVLine#"},
@@ -32,7 +33,9 @@ local mode_map = {
   ['Rvc']    = {'VR',      "%#StatusLineModeVReplace#"},
   ['Rvx']    = {'VR',      "%#StatusLineModeVReplace#"},
   ['c']      = {':',       "%#StatusLineModeCommand#"},
+  ['cr']     = {':',       "%#StatusLineModeCommand#"},
   ['cv']     = {'EX',      "%#StatusLineModeEx#"},
+  ['cvr']    = {'EX',      "%#StatusLineModeEx#"},
   ['ce']     = {'EX',      "%#StatusLineModeEx#"},
   ['r']      = {'R',       "%#StatusLineModeReplace#"},
   ['rm']     = {'MORE',    "%#StatusLineModeMore#"},
@@ -78,7 +81,7 @@ local is_truncated = function(width)
 end
 
 M.get_diagnostic_color = function(location)
-  local d = vim.diagnostic.get(0)
+  local counts = vim.diagnostic.count(0)
   local error_color, warning_color, info_color, hint_color, normal_color = "", "", "", "", ""
 
   if location == "winbar" then
@@ -95,24 +98,14 @@ M.get_diagnostic_color = function(location)
     normal_color = colors.statusline_normal
   end
 
-  if #d == 0 then
-    return normal_color
-  end
-
-  local min_severity = 100
-  for _, diag in ipairs(d) do
-    if diag.severity < min_severity then
-      min_severity = diag.severity
-    end
-  end
-
-  if min_severity == vim.diagnostic.severity.ERROR then
+  local S = vim.diagnostic.severity
+  if counts[S.ERROR] then
     return error_color
-  elseif min_severity == vim.diagnostic.severity.WARN then
+  elseif counts[S.WARN] then
     return warning_color
-  elseif min_severity == vim.diagnostic.severity.INFO then
+  elseif counts[S.INFO] then
     return info_color
-  elseif min_severity == vim.diagnostic.severity.HINT then
+  elseif counts[S.HINT] then
     return hint_color
   else
     return normal_color
@@ -209,12 +202,11 @@ end
 
 M.get_mode = function ()
   local mode_code = vim.api.nvim_get_mode().mode
-  local mode = mode_map[mode_code][1] or string.upper(mode_code)
-  local mode_text = mode_map[mode_code][2] or string.upper(mode_code)-- [+]
+  local label, highlight = unpack(mode_map[mode_code] or { string.upper(mode_code), colors.statusline_normal })
   return table.concat({
-    mode_text,
+    highlight,
     " ",
-    mode,
+    label,
     " ",
     colors.reset
   })
@@ -258,35 +250,20 @@ M.get_format = function()
 end
 
 M.get_diag_counts = function (location)
-  local d = vim.diagnostic.get(0)
-  if #d == 0 then
-    return ""
-  end
-
-  local error_color, warning_color, hint_color, info_color, normal_color = "", "", "", "", ""
+  local error_color, warning_color, hint_color, info_color = "", "", "", ""
   if location == "winbar" then
     error_color = colors.winbar_error
     warning_color = colors.winbar_warning
     info_color = colors.winbar_info
     hint_color = colors.winbar_hint
-    normal_color = ""
   else
     error_color = colors.statusline_name_error
     warning_color = colors.statusline_name_warning
     info_color = colors.statusline_name_info
     hint_color = colors.statusline_name_hint
-    normal_color = colors.statusline_normal
   end
 
-  local grouped = {}
-  for _, diag in ipairs(d) do
-    local severity = diag.severity
-    if not grouped[severity] then
-      grouped[severity] = 0
-    end
-    grouped[severity] = grouped[severity] + 1
-  end
-
+  local grouped = vim.diagnostic.count(0)
   local result = ""
   local S = vim.diagnostic.severity
   if grouped[S.ERROR] then
@@ -315,39 +292,12 @@ M.get_tab_info = function()
 end
 
 M.get_lsp_progress = function()
-  if #vim.lsp.buf_get_clients() == 0 then
+  if #vim.lsp.get_clients({ bufnr = 0 }) == 0 then
     return ''
   end
 
-
-  -- print(#vim.lsp.get_active_clients({
-  --   bufnr = vim.api.nvim_win_get_buf(0)
-  -- }))
-  -- print(vim.inspect(vim.lsp.get_active_clients({
-  --   bufnr = vim.api.nvim_win_get_buf(0)
-  -- })[2].progress))
-  local t = vim.lsp.get_active_clients({
-    bufnr = vim.api.nvim_win_get_buf(0)
-  })[2].progress
-  -- for k,v in pairs(t) do
-  --   print(k)
-  -- end
-
-  if #t._items == 0 then
-    return ''
-  end
-  -- vim.api.nvim_buf_set_lines(buf, 1,  -1, true, {"hi"})
-  -- local lsp = vim.lsp.status()[1]
-  -- if lsp ~= "" then
-  --   local name = lsp.name or ''
-  --   local msg = lsp.message or ''
-  --   local percentage = lsp.percentage or 0
-  --   local title = lsp.title or ''
-  --
-  --   return string.format(" %%<%s: %s %s (%s%%%%) ", name, title, msg, percentage)
-  -- end
-
-  return t._items[#t._items].value.message
+  -- vim.lsp.status() consumes the queued messages; escape '%' for statusline evaluation
+  return (vim.lsp.status():gsub('%%', '%%%%'))
 end
 
 M.get_winbar = function()

@@ -27,10 +27,14 @@ read -r input
 if [[ $input == "" ]]; then
 	exit 0
 elif [[ $no_of_terminals -ge 1 ]] && [[ $input == "f" ]]; then
-	n=$(tmux list-sessions | sed -E 's/:.*$//' | grep -v \"^$(tmux display-message -p '#S')\$\" | fzf --reverse)
-	tmux attach -t "$n"
+	# n=$(tmux list-sessions | sed -E 's/:.*$//' | grep -v \"^$(tmux display-message -p '#S')\$\" | fzf --reverse)
+	n=$(tmux list-sessions | sed -E 's/:.*$//' | fzf --reverse)
+	if [[ "$n" != "" ]]; then
+		tmux attach -t "$n"
+	fi
 elif [[ $input == "s" ]]; then
-	selected=$(find -L ~/projects -maxdepth 5 -type d ! -path '*/\.*' ! -path '*/node_modules/*' | fzf)
+	# selected=$(find -L ~/projects -maxdepth 5 -type d ! -path '*/\.*' ! -path '*/node_modules/*' | fzf)
+	selected=$(fd -t d -H -d 5 -L -E node_modules . ~/repos | fzf --header='[tmux:new session]')
 
 	if [[ -z $selected ]]; then
 		exit 0

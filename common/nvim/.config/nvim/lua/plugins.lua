@@ -13,7 +13,7 @@ local plugins = {
 	require('plugins.bookmarks'),
 	require('plugins.characterize'),
 	require('plugins.cloak'),
-	require('plugins.cmp'),
+	-- require('plugins.cmp'),
 	require('plugins.colorizer'),
 	require('plugins.colorschemes'),
 	require('plugins.comment'),
@@ -62,7 +62,6 @@ local plugins = {
 	require('plugins.sneak'),
 	require('plugins.speeddating'),
 	require('plugins.surround'),
-	require('plugins.symbols-outline'),
 	require('plugins.tabby'),
 	require('plugins.table-mode'),
 	require('plugins.tabular'),
@@ -86,8 +85,6 @@ local plugins = {
 	require('plugins.oil'),
 	require('plugins.heritage'),
 
-	-- Mason and mason-lspconfig MUST come before lsp setup!
-	require('plugins.mason'),
 	require('plugins.lsp'),
 
 	-- Local plugins

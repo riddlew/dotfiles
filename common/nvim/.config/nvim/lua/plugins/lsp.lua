@@ -1,420 +1,337 @@
-local lsp_setup = function()
-	local lspconfig = require("lspconfig")
-	-- This is needed to fix broken LSP issues after update. Waiting for Neovim
-	-- team to fix. https://github.com/neovim/nvim-lspconfig/issues/1907
-	local is_win = vim.loop.os_uname().version:find('Windows')
-
+local new_lsp_setup = function()
 	local navic = require("nvim-navic")
-
-	local capabilities = require('cmp_nvim_lsp').default_capabilities(vim.lsp.protocol.make_client_capabilities())
+	--local capabilities = require("cmp_nvim_lsp").default_capabilities()
+	local capabilities = require("blink.cmp").get_lsp_capabilities()
 
 	capabilities.textDocument.completion.completionItem.snippetSupport = true
 
-	-- local root_dir = require'lspconfig'.util.root_pattern("Gemfile", "compile_commands.json", ".ccls", ".git", "*.sln", ".vs", ".vscode", "Makefile", "CMakeLists.txt", "composer.json")
-	local root_dirs = {
-		common = {
-			".git",
-			"*.sln",
-			".vs",
-			".vscode",
-		},
-		pyright = {
-			"pyproject.toml",
-			"setup.py",
-			"setup.cfg",
-			"requirements.txt",
-			"Pipfile",
-			"pyrightconfig.json",
-		},
-		html = {
-			"package.json",
-		},
-		cssls = {
-			"package.json",
-		},
-		tsserver = {
-			"package.json",
-			"jsconfig.json",
-			"tsconfig.json",
-		},
-		tailwindcss = {
-			"tailwind.config.js",
-			"tailwind.config.ts",
-			"postcss.config.js",
-			"postcss.config.ts",
-			"package.json",
-			"node_modules",
-		},
-		-- null_ls = {
-		-- },
-		clangd = {
-			".clangd",
-			".clagd-tidy",
-			".clangd-format",
-			"compile_commands.json",
-			"compile_flags.txt",
-			"configure.ac",
-		},
-		gopls = {
-			"go.mod"
-		},
-		sumneko_lua = {
-			".luarc.json",
-			".luarc.jsonc",
-			".luacheckrc",
-			".stylua.toml",
-			"stylua.toml",
-			"selene.toml",
-			"selene.yml",
-		},
-		solargraph = {
-			"Gemfile",
-		},
-		cmake = {
-			"CMakePresets.json",
-			"CTestConfig.cmake",
-			"build",
-			"cmake"
-		},
-		sqlls = {
-			"sqllsrc.json",
-		},
-		intelephense = {
-			"composer.json",
-		},
-	}
-
-	local function get_root_dirs(key)
-		local lsp_roots = root_dirs[key]
-
-		if not lsp_roots  then
-			return lspconfig.util.root_pattern(table.concat(root_dirs.common, ","))
-		end
-
-		-- local extended = vim.tbl_extend("force", root_dirs.common, root_dirs[key])
-		local extended = lsp_roots
-		vim.list_extend(extended, root_dirs.common)
-		return lspconfig.util.root_pattern(unpack(extended))
-	end
-
-	function on_attach(client, bufnr)
-		navic.attach(client, bufnr)
-
-		-- if client.name == "tsserver" then
-		--   client.resolved_capabilities.document_formatting = false
-		-- end
-
-		-- client.server_capabilities.document_formatting = false
-		-- client.server_capabilities.document_range_formatting = false
-
-		-- Format on save
-		-- if client.resolved_capabilities.document_formatting then
-		--     vim.cmd('autocmd BufWritePre <buffer> lua vim.lsp.buf.formatting_sync()')
-		-- end
-
-		-- vim.cmd('autocmd BufWritePre <buffer> lua FormatFileOnSaveIfEnabled()')
-	end
-
-	-- local null_ls = require('null-ls')
-	-- null_ls.setup({
-	-- 	sources = {
-	-- 		--null_ls.builtins.code_actions.eslint_d,
-	-- 		--null_ls.builtins.diagnostics.eslint_d,
-	-- 		null_ls.builtins.diagnostics.rubocop,
-	-- 		--null_ls.builtins.formatting.eslint_d,
-	-- 		null_ls.builtins.formatting.prettier,
-	-- 		-- Example with args, not sure if .prettierrc takes precedence or not.
-	-- 		-- null_ls.builtins.formatting.prettier.with({ extra_args = { "--no-semi", "--single-quote" } }),
-	-- 		null_ls.builtins.formatting.rubocop,
-	-- 		null_ls.builtins.formatting.stylua,
-	-- 	},
-	-- 	diagnostics_format = "[#{s}] #{m} (#{c})",
-	-- 	root_dir = lspconfig.util.root_pattern("Gemfile", "compile_commands.json", ".ccls", ".git", "*.sln", ".vs", ".vscode", "Makefile", "CMakeLists.txt"),
-	-- 	detached = not is_win
-	-- })
-
-	lspconfig.angularls.setup{
+	-- Global defaults for all servers
+	vim.lsp.config("*", {
 		capabilities = capabilities,
-	}
+		root_markers = {".git", "*.sln", ".vs", ".vscode", ".idea"}
+	})
 
-	lspconfig.bashls.setup{
-		capabilities = capabilities,
-	}
-
-	-- require'lspconfig'.ccls.setup{
-	--     root_dir = require'lspconfig'.util.root_pattern("compile_commands.json", ".ccls", ".git", "*.sln", ".vs", ".vscode", "Makefile", "CMakeLists.txt"),
-	--     init_options = {
-	--         compilationDatabaseDirectory = "build",
-	--     },
-	--     detached = not is_win
-	--
-	-- }
-
-	lspconfig.clangd.setup{
-		-- root_dir = root_dir,
-		root_dir = get_root_dirs("clangd"),
-		capabilities = capabilities,
-		detached = not is_win
-	}
-
-	lspconfig.cmake.setup{
-		capabilities = capabilities,
-		root_dir = root_dir,
-		detached = not is_win
-	}
-
-	lspconfig.cssls.setup{
-		capabilities = capabilities,
+	vim.lsp.config.emmet_language_server = {
 		filetypes = {
-			"css",
-			"scss",
-			"less",
-			"liquid"
-		}
-	}
-
-	lspconfig.cssmodules_ls.setup{
-		capabilities = capabilities,
-	}
-
-	lspconfig.docker_compose_language_service.setup{
-		capabilities = capabilities,
-	}
-
-	lspconfig.dockerls.setup{
-		capabilities = capabilities,
-	}
-
-	-- lspconfig.emmet_ls.setup{
-	-- 	capabilities = capabilities,
-	-- 	detached = not is_win,
-	-- 	filetypes = {
-	-- 		'astro',
-	-- 		'css',
-	-- 		'eruby',
-	-- 		'html',
-	-- 		'htmldjango',
-	-- 		'javascriptreact',
-	-- 		'less',
-	-- 		'pug',
-	-- 		'sass',
-	-- 		'scss',
-	-- 		'svelte',
-	-- 		'typescriptreact',
-	-- 		'vue',
-	-- 		'liquid'
-	-- 	}
-	-- }
-	--
-	lspconfig.emmet_language_server.setup{
-		capabilities = capabilities,
-		filetypes = {
-		'astro',
-		'css',
-		'eruby',
-		'html',
-		'htmldjango',
-		'javascriptreact',
-		'less',
-		'pug',
-		'sass',
-		'scss',
-		'svelte',
-		'typescriptreact',
-		'vue',
-		'liquid'
+			"astro", "css", "eruby", "html", "htmldjango", "javascriptreact",
+			"less", "pug", "sass", "scss", "svelte", "typescriptreact", "vue", "liquid",
 		},
 	}
 
-	lspconfig.gopls.setup{
-		capabilities = capabilities,
-		-- root_dir = root_dir,
-		root_dir = get_root_dirs("gopls"),
-		detached = not is_win
+	vim.lsp.config.omnisharp = {
+		cmd = { "omnisharp" },
 	}
 
-	lspconfig.html.setup{
-		capabilities = capabilities,
-		-- root_dir = root_dir,
-		root_dir = get_root_dirs("html"),
-		detached = not is_win,
-		-- filetypes = { "html", "eruby", "typescriptreact", "javascriptreact" }
-		filetypes = { "html", "eruby", "liquid" }
+	vim.lsp.config.sqlls = {
+		root_markers = { "sqllsrc.json"},
 	}
 
-	lspconfig.intelephense.setup{
-		capabilities = capabilities,
-		root_dir = root_dir,
-		detached = not is_win
-	}
+	-- LspAttach: keymaps + navic + signature
+	vim.api.nvim_create_autocmd("LspAttach", {
+		callback = function(ev)
+			local client = vim.lsp.get_client_by_id(ev.data.client_id)
+			if not client then return end
 
-	lspconfig.jdtls.setup{
-		capabilities = capabilities,
-	}
+			-- navic needs documentSymbolProvider
+			if client:supports_method("textDocument/documentSymbol") then
+				navic.attach(client, ev.buf)
+			end
 
-	lspconfig.jsonls.setup{
-		capabilities = capabilities,
-		settings = {
-			json = {
-				schemas = {
-					fileMatch = { 'package.json' },
-					url = 'https://json.schemastore.org/package.json'
-				}
-			}
-		}
-	}
+			require("lsp_signature").on_attach({
+				bind = true,
+				handler_opts = { border = "none" },
+				max_width = 80,
+				floating_window = false,
+				floating_window_above_cur_line = false,
+				hint_enable = false,
+				select_signature_key = "<C-a>",
+			}, ev.buf)
 
-	lspconfig.lua_ls.setup {
-		-- cmd = {sumneko_binary, "-E", sumneko_root_path .. "/main.lua"};
-		capabilities = capabilities,
-		settings = {
-			Lua = {
-				runtime = {
-					version = 'LuaJIT',
-					-- path = vim.split(package.path, ';'),
-				},
-				diagnostics = {
-					globals = {'vim'},
-				},
-				-- workspace = {
-				--     library = {
-				--         [vim.fn.expand('$VIMRUNTIME/lua')] = true,
-				--         [vim.fn.expand('VIMRUNTIME/lua/vim/lsp')] = true,
-				--     },
-				-- },
-				workspace = {
-					library = vim.api.nvim_get_runtime_file("", true),
-					checkThirdParty = false,
-				},
-				telemetry = {
-					enable = false,
-				},
-				completion = {
-					workspaceWord = false,
-					showWord = "Disable"
-				}
-			},
-		},
-		-- root_dir = root_dir,
-		root_dir = get_root_dirs("sumneko_lua"),
-		detached = not is_win
-	}
+			local map = function(keys, fn, desc)
+				vim.keymap.set("n", keys, fn, { buffer = ev.buf, desc = desc })
+			end
 
-	lspconfig.omnisharp.setup{
-		capabilities = capabilities,
-		-- cmd = {
-		-- 	"dotnet",
-		-- 	vim.fn.stdpath('data') .. "/mason/bin/omnisharp"
-		--
-		-- }
-		cmd = { "omnisharp" }
-	}
+			map("gd", vim.lsp.buf.definition, "Go to Definition")
+			map("gr", vim.lsp.buf.references, "Go to References")
+			-- map("K", vim.lsp.buf.hover, "Hover")
+			map("<leader>rn", vim.lsp.buf.rename, "Rename")
+			map("<leader>ca", vim.lsp.buf.code_action, "Code Action")
 
-	lspconfig.prismals.setup{
-		capabilities = capabilities,
-	}
+			local function scroll_float(forward)
+				return function()
+					for _, win in ipairs(vim.api.nvim_list_wins()) do
+						local config = vim.api.nvim_win_get_config(win)
+						if config.relative ~= "" then
+							vim.api.nvim_win_call(win, function()
+								vim.cmd(forward and "normal! \4" or "normal! \21")
+							end)
+							return
+						end
+					end
+					-- fallback to default behavior when no float is open
+					vim.cmd(forward and "normal! \4" or "normal! \21")
+				end
+			end
 
-	lspconfig.pyright.setup{
-		capabilities = capabilities,
-		-- root_dir = root_dir,
-		root_dirs = get_root_dirs("pyright"),
-		detached = not is_win
-	}
+			vim.keymap.set('n', '<C-f>', scroll_float(true), { silent = true })
+			vim.keymap.set('n', '<C-b>', scroll_float(false), { silent = true })
+		end,
+	})
 
-	-- ensure correct ruby version is being used by rvm (if you changed default, you have to restart WSL or new terminal sessions will not use the new default until WSL is restarted).
-	-- gem install --user-install solargraph
-	lspconfig.solargraph.setup{
-		capabilities = capabilities,
-		-- root_dir = root_dir,
-		root_dir = get_root_dirs("solargraph"),
-	}
-
-	lspconfig.sqlls.setup{
-		capabilities = capabilities,
-		root_dir = get_root_dirs('sqlls'),
-		detached = not is_win
-	}
-
-	lspconfig.tailwindcss.setup{
-		capabilities = capabilities,
-		-- root_dir = root_dir,
-		root_dir = get_root_dirs("tailwindcss"),
-	}
-
-	lspconfig.tsserver.setup{
-		capabilities = capabilities,
-		-- root_dir = root_dir,
-		root_dir = get_root_dirs("tsserver"),
-		on_attach = on_attach,
-		detached = not is_win
-	}
-
-	lspconfig.yamlls.setup{
-		capabilities = capabilities,
-	}
-
-	-- Turn off virtual text on side (cannot scroll to view offscreen). Instead,
-	-- use underline and display diagnostics using \d or \D.
 	vim.diagnostic.config({
 		virtual_text = false,
-		-- virtual_text = true,
 		signs = true,
 		update_in_insert = true,
-		underline = true
+		underline = true,
 	})
 
-	require'rust-tools'.setup({
-		tools = {
-			inlay_hints = {
-				-- parameter_hints_prefix = " <- ",
-				parameter_hints_prefix = "  ",
-				-- other_hints_prefix = " -> ",
-				other_hints_prefix = "  ",
-			},
-		},
-		detached = not is_win
-	})
-
-	-- Conflicts with rust-tools
-	-- require'lspconfig'.rls.setup{ capabilities = capabilities }
-
-	require'lsp_signature'.setup({
-		bind = true,
-		handler_opts = {
-			border = 'none'
-		},
-		max_width = 80,
-		-- hi_parameter = "LspDiagnosticsInformation",
-		floating_window = false, -- Turning off by default because it's doesn't work 100% of the time in python.
-		floating_window_above_cur_line = false,
-		hint_enable = false,
-		-- toggle_key = '<C-s>',
-		select_signature_key = '<C-a>',
+	-- Enable all servers (rustaceanvim handles rust itself, don't list rust_analyzer here)
+	vim.lsp.enable({
+		"angularls",
+		-- "basedpyright",
+		"bashls",
+		"clangd",
+		-- "cmake",
+		"cssls",
+		"cssmodules_ls",
+		"dockerls",
+		"docker_compose_language_service",
+		"emmet_language_server",
+		"gopls",
+		"html",
+		"intelephense",
+		"jdtls",
+		"jsonls",
+		"lua_ls",
+		"omnisharp",
+		"prismals",
+		-- "pyright",
+		"solargraph",
+		"sqlls",
+		"tailwindcss",
+		"ts_ls",
+		"yamlls",
 	})
 end
 
+
+
+
+
+
+
+--
+-- 	-- ensure correct ruby version is being used by rvm (if you changed default, you have to restart WSL or new terminal sessions will not use the new default until WSL is restarted).
+-- 	-- gem install --user-install solargraph
+-- 	lspconfig.solargraph.setup{
+-- 		capabilities = capabilities,
+-- 		-- root_dir = root_dir,
+-- 		root_dir = get_root_dirs("solargraph"),
+-- 	}
+--
+-- 	-- Turn off virtual text on side (cannot scroll to view offscreen). Instead,
+-- 	-- use underline and display diagnostics using \d or \D.
+-- 	vim.diagnostic.config({
+-- 		virtual_text = false,
+-- 		-- virtual_text = true,
+-- 		signs = true,
+-- 		update_in_insert = true,
+-- 		underline = true
+-- 	})
+--
+-- 	require'rust-tools'.setup({
+-- 		tools = {
+-- 			inlay_hints = {
+-- 				-- parameter_hints_prefix = " <- ",
+-- 				parameter_hints_prefix = "  ",
+-- 				-- other_hints_prefix = " -> ",
+-- 				other_hints_prefix = "  ",
+-- 			},
+-- 		},
+-- 	})
+-- end
+
 return {
 	{
+		'williamboman/mason.nvim'
+	},
+	{
+		'williamboman/mason-lspconfig.nvim',
+		dependencies = { 'williamboman/mason.nvim' },
+		config = function()
+			require('mason').setup()
+			require('mason-lspconfig').setup({
+				automatic_enabled = true
+			})
+		end
+	},
+	{
 		'neovim/nvim-lspconfig',
-		config = lsp_setup
+		dependencies = {
+			"mason-org/mason.nvim",
+			"mason-org/mason-lspconfig.nvim",
+			"saghen/blink.cmp",
+			"SmiteshP/nvim-navic",
+			"ray-x/lsp_signature.nvim"
+		},
+		config = new_lsp_setup
+	},
+	{ 'ray-x/lsp_signature.nvim' },
+	{ 'SmiteshP/nvim-navic' },
+	{
+		"stevearc/conform.nvim",
+		opts = {
+			formatters_by_ft = {
+				lua = { "stylua" },
+				ruby = { "rubocop" },
+				javascript = { "prettier" },
+				typescript = { "prettier" },
+				css = { "prettier" },
+				html = { "prettier" },
+				php = { { "pint", "php_cs_fixer" } },
+			},
+		},
 	},
 	{
-		'ray-x/lsp_signature.nvim'
+		"mrcjkb/rustaceanvim",
+		version = "^8",
+		lazy = false,
+		ft = { "rust" },
+		config = function()
+			local capabilities = require("blink.cmp").get_lsp_capabilities()
+			capabilities.textDocument.completion.completionItem.snippetSupport = true
+
+			vim.g.rustaceanvim = {
+				server = {
+					capabilities = capabilities,
+					default_settings = {
+						['rust-analyzer'] = {
+							cargo = { allFeatures = true },
+						},
+					},
+				},
+			}
+		end,
 	},
 	{
-		'hrsh7th/cmp-nvim-lsp'
+		"saghen/blink.cmp",
+		version = "1.*",
+		dependencies = {
+			"rafamadriz/friendly-snippets",
+			{ "saghen/blink.compat", version = "1.*", opts = {} },
+			"petertriho/cmp-git",
+		},
+		opts = {
+			keymap = {
+				preset = "none",
+				['<Tab>'] = {
+					function(cmp)
+						if cmp.snippet_active() then
+							return cmp.accept()
+						else
+							return cmp.select_and_accept()
+						end
+					end,
+					"snippet_forward",
+					"fallback"
+				},
+				["<S-Tab>"] = { "snippet_backward", "fallback" },
+				["<C-space>"] = { "show", "fallback" },
+				["<C-y>"] = { "select_and_accept" },
+				["<C-e>"] = { "cancel", "fallback" },
+				["<C-n>"] = { "show", "select_next", "fallback" },
+				["<C-p>"] = { "show", "select_prev", "fallback" },
+				["<C-b>"] = { "scroll_documentation_up", "fallback" },
+				["<C-f>"] = { "scroll_documentation_down", "fallback" },
+				["<C-s>"] = { "show_signature", "hide_signature", "fallback" },
+			},
+			appearance = {
+				nerd_font_variant = "mono"
+			},
+			completion = {
+				documentation = {
+					auto_show = true,
+					auto_show_delay_ms = 200,
+				},
+				trigger = {
+					show_on_insert_on_trigger_character = true, -- false to hide popup
+				},
+				list = {
+					selection = {
+						preselect = false,
+						auto_insert = false
+					}
+				},
+				ghost_text = { enabled = false },
+				-- menu = {
+				-- 	draw = {
+				-- 		components = {
+				-- 			kind_icon = {
+				-- 				-- Class         = 'ﴯ',
+				-- 				Class         = '',
+				-- 				Color         = '',
+				-- 				Constant      = '',
+				-- 				-- Constructor   = '',
+				-- 				Constructor   = '',
+				-- 				Enum          = '',
+				-- 				EnumMember    = '',
+				-- 				Event         = '',
+				-- 				-- Field         = '',
+				-- 				Field         = '',
+				-- 				File          = '',
+				-- 				Folder        = '',
+				-- 				Function      = '',
+				-- 				Interface     = '',
+				-- 				Keyword       = '',
+				-- 				Method        = '',
+				-- 				Module        = '',
+				-- 				Operator      = '',
+				-- 				-- Property      = '',
+				-- 				-- Property      = '',
+				-- 				Property      = '',
+				-- 				Reference     = '',
+				-- 				Snippet       = '',
+				-- 				Struct        = 'פּ',
+				-- 				Text          = '',
+				-- 				TypeParameter = '𝙏',
+				-- 				Unit          = '塞',
+				-- 				Variable      = '',
+				-- 				Value         = ''
+				-- 			}
+				-- 		},
+				-- 	},
+				-- },
+			},
+			sources = {
+				default = { "lsp", "path", "snippets", "buffer", "git" },
+				per_filetype = {
+					gitcommit = { "git", "buffer" },
+				},
+				providers = {
+					git = {
+						name = "git",
+						module = "blink.compat.source",
+					},
+					buffer = {
+						min_keyword_length = 5,
+					},
+				},
+			},
+			cmdline = {
+				-- Enables completion for :, /, and ?
+				sources = function()
+					local type = vim.fn.getcmdtype()
+
+					if type == "/" or type == "?" then
+						return { "buffer" }
+					elseif type == ":" then
+						return { "path", "cmdline" }
+					end
+
+					return {}
+				end
+			},
+			snippets = { preset = "luasnip" }
+		},
 	},
-	{
-		'hrsh7th/cmp-nvim-lsp-document-symbol'
-	},
-	{
-		'onsails/lspkind-nvim'
-	},
-	{
-		'jose-elias-alvarez/null-ls.nvim'
-	},
-	{
-		'SmiteshP/nvim-navic',
-		dependencies = { 'neovim/nvim-lspconfig' },
-	}
 }
