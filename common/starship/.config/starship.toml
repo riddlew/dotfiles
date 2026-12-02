@@ -1,7 +1,7 @@
 "$schema" = "https://starship.rs/config─schema.json"
 
 format = """\
-([\\[](bold yellow)$username$hostname[\\]](bold yellow) [─](fg:#232323) )\
+([\\[](yellow)$username$hostname[\\]](yellow) [─](fg:#232323) )\
 $time\
 $directory\
 ([─](fg:#232323) $cmd_duration)\
@@ -23,9 +23,9 @@ format = "took [$duration]($style)"
 [directory]
 truncation_length = 0
 truncate_to_repo = false
-style = 'bold cyan'
+style = 'cyan'
 read_only = '\[RO\]'
-read_only_style = 'bold red'
+read_only_style = 'red'
 
 [fill]
 symbol = '─'
@@ -34,21 +34,21 @@ style = 'fg:#232323'
 [git_branch]
 symbol = ''
 format = '[$symbol $branch(:$remote_branch)]($style)'
-style = 'bold green'
+style = 'green'
 
 [git_state]
 format = ' \([$state( $progress_current/$progress_total)]($style)\)'
 
 [hostname]
 ssh_only = true
-style = "bold yellow"
+style = "yellow"
 format = '[@$hostname]($style)'
 
 [time]
 disabled = true
 
 [username]
-style_root = 'bold red'
-style_user = 'bold yellow'
+style_root = 'red'
+style_user = 'yellow'
 format = '[$user]($style)'
 show_always = false
