@@ -52,15 +52,11 @@ alias vifm="~/.config/vifm/scripts/vifmrun"
 #   sleep 10; alert
 alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" "$(history|tail -n1|sed -e '\''s/^\s*[0-9]\+\s*//;s/[;&|]\s*alert$//'\'')"'
 
-# alias glo='git log --oneline --all --graph --decorate --branches'
-# alias glog='git log --color --graph --branches --pretty=format:"%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset" --decorate --all --oneline'
-#alias glog='git log --color --graph --branches --pretty=format:"%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset" --all'
-# alias glo='git log --color --graph --branches --pretty=format:"%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset"'
-# alias gl='git log --color --graph --branches --pretty=format:"%Cred%h%Creset -%C(yellow)%d%Creset %C(bold cyan)%aD%C(reset) %Cgreen(%cr)%Creset%n""          %C(white)%s%C(reset) %C(bold blue)<%an>%Creset" --all'
-alias gl="git log --color --abbrev-commit --pretty=format:'%C(blue)%h%C(reset):%C(auto)%d%C(reset) %C(auto)%s%C(reset) - %C(green)%ar%C(reset) %C(black)- %an%C(reset)'"
-alias glo="git log --color --graph --abbrev-commit --branches --pretty=format:'%C(blue)%h%C(reset):%C(auto)%d%C(reset) %C(auto)%s%C(reset) - %C(green)(%ar)%C(reset) %C(black)- %an %C(reset)'"
-alias glo2="git log --color --graph --abbrev-commit --branches --all --pretty=format:'%C(blue)%h%C(reset):%C(auto)%d%C(reset) %C(auto)%s%C(reset) - %C(green)(%ar)%C(reset) %C(black)- %an %C(reset)'"
-alias glog="git log --color --graph --abbrev-commit --branches --all --pretty=format:'%C(bold blue)%h%C(reset):%C(auto)%d%C(reset) %C(auto)%s%C(reset)%n''         %C(cyan)%aD%C(reset) - %C(green)%ar%C(reset) %C(black)- %an%C(reset)%n'"
+alias gl="git log --color --abbrev-commit --pretty=format:'%C(blue)%h%C(reset): %C(auto)%s%C(reset)%C(auto)%d%C(reset)%C(black) - %ar - %an%C(reset)'"
+alias glo="git log --color --graph --abbrev-commit --branches --pretty=format:'%C(blue)%h%C(reset): %C(auto)%s%C(reset)%C(auto)%d%C(reset)%C(black) - %ar - %an%C(reset)'"
+alias glo2="git log --color --graph --abbrev-commit --branches --all --pretty=format:'%C(blue)%h%C(reset): %C(auto)%s%C(reset)%C(auto)%d%C(reset)%C(black) - %ar - %an%C(reset)'"
+alias glog="git log --color --graph --abbrev-commit --branches --pretty=format:'%C(blue)%h%C(reset): %C(auto)%s%C(reset)%C(auto)%d%C(reset)%n''         %C(cyan)%aD%C(reset) - %C(green)%ar%C(reset) %C(black) - %an%C(reset)%n'"
+alias glog2="git log --color --graph --abbrev-commit --branches --all --pretty=format:'%C(blue)%h%C(reset): %C(auto)%s%C(reset)%C(auto)%d%C(reset)%n''         %C(cyan)%aD%C(reset) - %C(green)%ar%C(reset) %C(black) - %an%C(reset)%n'"
 
 alias ngit='GIT_EDITOR="nvim" git'
 alias vsgit='GIT_EDITOR="code --wait" git'
